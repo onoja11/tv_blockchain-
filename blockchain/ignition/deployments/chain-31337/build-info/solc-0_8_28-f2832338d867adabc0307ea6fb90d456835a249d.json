@@ -1,0 +1,39 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-f2832338d867adabc0307ea6fb90d456835a249d",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "userSourceNameMap": {
+    "contracts/TVTracker.sol": "project/contracts/TVTracker.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/TVTracker.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.20;\r\n\r\ncontract TVTracker {\r\n    enum Status { InFactory, InTransit, Damaged, Delivered }\r\n\r\n    struct Shipment {\r\n        string tvId;\r\n        address currentHolder;\r\n        Status status;\r\n        uint256 timestamp;\r\n    }\r\n\r\n    mapping(string => Shipment) public shipments;\r\n\r\n    // 1. Factory initializes the TV record\r\n    function startShipment(string memory _tvId) public {\r\n        shipments[_tvId] = Shipment(_tvId, msg.sender, Status.InFactory, block.timestamp);\r\n    }\r\n\r\n    // 2. Driver or Warehouse scans to accept responsibility\r\n    function acceptCustody(string memory _tvId) public {\r\n        require(shipments[_tvId].status != Status.Damaged, \"Cannot accept: TV is already marked damaged.\");\r\n        shipments[_tvId].currentHolder = msg.sender;\r\n        shipments[_tvId].status = Status.InTransit;\r\n        shipments[_tvId].timestamp = block.timestamp;\r\n    }\r\n\r\n    // 3. If a manager sees a dent, they hit this to \"lock\" the blame\r\n    function reportDamage(string memory _tvId) public {\r\n        shipments[_tvId].status = Status.Damaged;\r\n        shipments[_tvId].timestamp = block.timestamp;\r\n    }\r\n}"
+      }
+    }
+  }
+}
